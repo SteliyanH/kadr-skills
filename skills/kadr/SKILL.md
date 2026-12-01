@@ -32,7 +32,7 @@ dependency. To add it, in Xcode choose File › Add Package Dependencies with
 
 <!-- check: skip -->
 ```swift
-.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.3.0"),
+.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.3.1"),
 // and in the target: .product(name: "Kadr", package: "kadr")
 ```
 
@@ -69,7 +69,8 @@ loses its sides. Pick the preset from where the video is going:
   `.transform(...)`.
 - **A `Transition` goes between two clips:** `.dissolve(duration:)`,
   `.fade(duration:)` or `.slide(direction: .fromLeft, duration:)`. A dissolve
-  overlaps its clips, so the video gets shorter by its length; a fade does not.
+  overlaps its clips, so the video gets shorter by its length; so does a slide,
+  and a fade does not. `Video.duration` counts it that way.
 - **`.at(time:)` puts a clip on a layer above**, starting at that time, instead
   of after the previous clip. Use it for picture-in-picture and green screen.
 - **Overlays go on the whole video:** `.overlay(TextOverlay(...))` and
@@ -137,7 +138,8 @@ for seconds in [0.5, 2.0, 4.5] {                 // a moment in each clip and tr
 [Checking an export](references/checking-an-export.md). Check:
 
 - **The numbers:** `displaySize` is the preset's size; the duration is the
-  clips' total, less each dissolve; `hasAudio` is true if you added sound.
+  clips' total, less each dissolve and slide, which is what `video.duration`
+  says; `hasAudio` is true if you added sound.
 - **The frames:** each clip is upright and the subject isn't cut off by the
   fill; text is readable and inside the frame; overlays appear only while
   `visible(during:)` says; a transition frame shows both clips.
@@ -151,7 +153,7 @@ also reports rotation, a variable frame rate and HDR.
 ## References
 
 Read the one that matches the task. They are kadr's own articles, copied from
-the 1.3.0 release.
+the 1.3.1 release.
 
 - [Getting Started](references/getting-started.md): adding the package,
   preview, export with progress and cancelling, errors

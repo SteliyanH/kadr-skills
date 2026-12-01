@@ -83,7 +83,7 @@ that also supports macOS, as kadr does, so its tests run with `swift test`.
 - `displaySize` equals the preset's `resolution`. If not, the preset wasn't
   applied where you thought.
 - The duration is the sum of the clips after trims and speed changes, less the
-  length of each dissolve.
+  length of each dissolve and slide: the `duration` of the `Video` you built.
 - `hasAudio` is true if you added music, a voiceover or a clip with sound.
 
 **Frames.** Pick times in the middle of each clip, in the middle of each
