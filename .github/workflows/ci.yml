@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: References match the kadr release
+        run: Tools/sync-docs.sh --check
+      - name: Generated files are up to date
+        run: |
+          Tools/snippets.py --check
+          Tools/cursor-rule.py --check
+      - name: Manifests and skill front matter
+        run: |
+          jq -e '.name == "kadr"' .claude-plugin/plugin.json
+          jq -e '.plugins[0].name == "kadr"' .claude-plugin/marketplace.json
+          head -5 skills/kadr/SKILL.md | grep -qx 'name: kadr'
+          head -5 skills/kadr/SKILL.md | grep -q '^description: '
+          version=$(cat Tools/kadr-version)
+          jq -e --arg v "$version" '.version == $v' .claude-plugin/plugin.json
+          grep -q "from: \"$version\"" Checks/Package.swift
+
+      # Compiles every Swift block in the skill against kadr, and runs the
+      # export check it teaches. --no-parallel as in every kadr repository.
+      - name: Snippets compile and the export check passes
+        working-directory: Checks
+        run: swift test --no-parallel
