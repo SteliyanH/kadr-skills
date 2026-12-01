@@ -1,0 +1,14 @@
+{
+  "name": "kadr",
+  "owner": {
+    "name": "Steliyan Hadzhidenev"
+  },
+  "plugins": [
+    {
+      "name": "kadr",
+      "source": "./",
+      "description": "Write Swift video code with kadr: compose, edit and export video on Apple platforms, then check the exported file.",
+      "version": "1.3.0"
+    }
+  ]
+}
