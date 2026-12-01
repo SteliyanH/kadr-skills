@@ -1,4 +1,4 @@
-<!-- Copied from kadr 1.3.0, docs/articles/CustomCompositors.md, by Tools/sync-docs.sh. Change it upstream. -->
+<!-- Copied from kadr 1.3.1, docs/articles/CustomCompositors.md, by Tools/sync-docs.sh. Change it upstream. -->
 
 # Custom Compositors
 
