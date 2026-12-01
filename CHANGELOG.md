@@ -2,7 +2,7 @@
 
 The skill's version is the kadr release it was checked against.
 
-## [Unreleased]
+## [1.3.1] - 2026-12-01
 
 ### Changed
 
