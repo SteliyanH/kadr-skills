@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question about using kadr
+    url: https://github.com/SteliyanH/kadr/discussions
+    about: Shared with the rest of the kadr ecosystem, so answers stay in one place.
+  - name: A bug in kadr itself
+    url: https://github.com/SteliyanH/kadr/issues
+    about: If the skill's advice is right but kadr misbehaves, report it on the engine.
