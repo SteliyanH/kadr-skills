@@ -2,6 +2,13 @@
 
 The skill's version is the kadr release it was checked against.
 
+## [1.3.1] - 2026-12-01
+
+### Changed
+
+- Checked against kadr 1.3.1. The references are copied from it, and the
+  skill now says a slide shortens the video as a dissolve does.
+
 ## [1.3.0] - 2026-12-01
 
 ### Added
