@@ -22,7 +22,14 @@ func snippet_overview() async throws {
     _ = file
 }
 
-// skills/kadr/SKILL.md:123
+// skills/kadr/SKILL.md:128
+func snippet_diagnoseFirst() async throws {
+    for diagnostic in await video.diagnose() where diagnostic.severity >= .warning {
+        print(diagnostic)   // one line: kind, clip, what will happen, and the fix
+    }
+}
+
+// skills/kadr/SKILL.md:142
 func snippet_checkExport() async throws {
     let output = try await video.export(to: FileManager.default.temporaryDirectory.appendingPathComponent("check.mp4"))
 

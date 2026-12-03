@@ -1,4 +1,4 @@
-<!-- Copied from kadr 1.3.1, docs/articles/FrameAccuracy.md, by Tools/sync-docs.sh. Change it upstream. -->
+<!-- Copied from kadr 1.4.0, docs/articles/FrameAccuracy.md, by Tools/sync-docs.sh. Change it upstream. -->
 
 # Frame Accuracy
 

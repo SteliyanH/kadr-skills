@@ -10,7 +10,7 @@ let package = Package(
     platforms: [.macOS(.v14), .iOS(.v17)],
     dependencies: [
         // Keep in step with Tools/kadr-version.
-        .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.3.1"),
+        .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.4.0"),
     ],
     targets: [
         .target(name: "Snippets", dependencies: [.product(name: "Kadr", package: "kadr")]),
