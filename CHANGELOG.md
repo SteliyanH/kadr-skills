@@ -2,6 +2,17 @@
 
 The skill's version is the kadr release it was checked against.
 
+## [1.4.0] - 2026-12-03
+
+### Changed
+
+- Checked against kadr 1.4.0. The references are copied from it, including
+  the new article "Checking a Composition Before Export".
+- The skill runs `video.diagnose()` before exporting and fixes what it
+  reports, then checks the exported file as before.
+- A new rule: an `ImageClip` fills the frame, and `.background(color)` shows
+  the whole image (kadr 1.3.2).
+
 ## [1.3.1] - 2026-12-01
 
 ### Changed

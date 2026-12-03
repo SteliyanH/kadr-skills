@@ -32,7 +32,7 @@ dependency. To add it, in Xcode choose File › Add Package Dependencies with
 
 <!-- check: skip -->
 ```swift
-.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.3.1"),
+.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.4.0"),
 // and in the target: .product(name: "Kadr", package: "kadr")
 ```
 
@@ -97,6 +97,9 @@ model, and nothing is read or rendered until you preview or export it.
   for a changing rate. The range is 0.25 to 4.
 - **Transitions sit between two clips**, never first or last, and must be
   shorter than the clips on both sides.
+- **An `ImageClip` fills the frame**, cropping its edges, as a video clip
+  does. To show a whole photo, add `.background(color)`: it's fitted on that
+  colour instead. (Before kadr 1.3.2 images were stretched.)
 - **`try` goes outside the builder.** Make a throwing value such as
   `try LUT(url:)` before `Video { … }` and use it inside.
 - **Lists work in the builder:** `Video { urls.map { VideoClip(url: $0) } }`,
@@ -116,8 +119,24 @@ Don't drop down to `AVMutableComposition`, `AVVideoComposition` or
 
 ## Check the video you made
 
-You can't watch the result, so check the exported file instead of assuming.
-Export, then read the file back and save frames to look at:
+First ask kadr. `diagnose()` reads the sources' metadata, without rendering,
+and lists what will make the export differ from what you wrote, each with a
+fix: a 60 fps source in a 30 fps export, HDR converted to SDR, a missing file,
+overlays on the Simulator, a compositor that won't run:
+
+<!-- check: name=diagnoseFirst -->
+```swift
+for diagnostic in await video.diagnose() where diagnostic.severity >= .warning {
+    print(diagnostic)   // one line: kind, clip, what will happen, and the fix
+}
+```
+
+Fix every `error` and `warning`, or tell the person why not, before you
+export. Match on `diagnostic.kind` in code, not on the message. More in
+[Checking a Composition Before Export](references/diagnostics.md).
+
+Then you can't watch the result, so check the exported file instead of
+assuming. Export, then read the file back and save frames to look at:
 
 <!-- check: name=checkExport -->
 ```swift
@@ -153,7 +172,7 @@ also reports rotation, a variable frame rate and HDR.
 ## References
 
 Read the one that matches the task. They are kadr's own articles, copied from
-the 1.3.1 release.
+the 1.4.0 release.
 
 - [Getting Started](references/getting-started.md): adding the package,
   preview, export with progress and cancelling, errors
@@ -169,6 +188,8 @@ the 1.3.1 release.
   and music that fits
 - [Custom Compositors](references/custom-compositors.md): per-frame Core Image
   work
+- [Checking a Composition Before Export](references/diagnostics.md):
+  `diagnose()`, each check, and how to read the result
 - [Frame Accuracy](references/frame-accuracy.md): exact times and frame
   boundaries
 - [Known Platform Issues](references/known-platform-issues.md): the Simulator
