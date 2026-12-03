@@ -14,7 +14,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 version=$(cat "$root/Tools/kadr-version")
 out="$root/skills/kadr/references"
-articles="GettingStarted Cookbook KeyframeAnimation MultiTrackComposition Slideshows CustomCompositors FrameAccuracy KnownPlatformIssues"
+articles="GettingStarted Cookbook KeyframeAnimation MultiTrackComposition Slideshows CustomCompositors Diagnostics FrameAccuracy KnownPlatformIssues"
 
 # kebab GettingStarted -> getting-started
 kebab() { echo "$1" | sed -E 's/([a-z])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]'; }
