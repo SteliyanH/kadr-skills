@@ -3,6 +3,9 @@
   "owner": {
     "name": "Steliyan Hadzhidenev"
   },
+  "metadata": {
+    "description": "The kadr Agent Skill: Swift video with kadr on Apple platforms."
+  },
   "plugins": [
     {
       "name": "kadr",
