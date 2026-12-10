@@ -1,4 +1,4 @@
-<!-- Copied from kadr 1.4.0, docs/articles/GettingStarted.md, by Tools/sync-docs.sh. Change it upstream. -->
+<!-- Copied from kadr 1.5.0, docs/articles/GettingStarted.md, by Tools/sync-docs.sh. Change it upstream. -->
 
 # Getting Started
 
@@ -19,7 +19,7 @@ In Xcode, choose **File › Add Package Dependencies…** and enter
 <!-- readme-snippets: skip -->
 ```swift
 dependencies: [
-    .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.4.0")
+    .package(url: "https://github.com/SteliyanH/kadr.git", from: "1.5.0")
 ]
 ```
 

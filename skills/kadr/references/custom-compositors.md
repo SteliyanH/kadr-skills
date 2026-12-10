@@ -1,4 +1,4 @@
-<!-- Copied from kadr 1.4.0, docs/articles/CustomCompositors.md, by Tools/sync-docs.sh. Change it upstream. -->
+<!-- Copied from kadr 1.5.0, docs/articles/CustomCompositors.md, by Tools/sync-docs.sh. Change it upstream. -->
 
 # Custom Compositors
 
@@ -98,9 +98,13 @@ one-minute one. Build tables and images once at construction, and prefer
 
 ## Order
 
-Filters run first, then compositors, in declaration order. Both happen in the
-same `applyingCIFiltersWithHandler` pass, so adding a compositor to a clip that
-already has filters costs no extra encode.
+Filters run first, then compositors, in declaration order. Both run per frame in
+kadr's compositor, on the frame upright at the source's size, before the clip is
+scaled into the video's frame. They cost no extra encode. (Until 1.5 every clip
+with filters or compositors was pre-rendered to an intermediate file.)
+
+A compositor's `CompositorContext` has the composition time and the size of the
+video's frame. Before 1.5 it had the source time and the source's size.
 
 Reversal, if present, happens before either — so a compositor sees frames in
 their final playback order, not the source's.
