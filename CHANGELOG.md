@@ -2,6 +2,21 @@
 
 The skill's version is the kadr release it was checked against.
 
+## [1.5.0] - 2026-12-10
+
+### Changed
+
+- Checked against kadr 1.5.0. The references are copied from it, including
+  the new article "Video Effects".
+- A new section, "Drawing your own frames": write a `VideoEffect` (or a
+  `RenderableClip`, `OverlayRenderable` or `TransitionEffect`) instead of a
+  custom `AVVideoCompositing`, with a short example that the checks compile.
+- Loudness is measured and levelled with kadr itself (`Loudness.measure(url:)`,
+  `AudioTrack.normalized(from:to:)`); kadr-audio is for the music library and
+  voiceover.
+- `diagnose()`'s examples: a clip or overlay kadr can't draw, no longer a
+  compositor that won't run (kadr 1.5 runs it on every composition).
+
 ## [1.4.0] - 2026-12-03
 
 ### Changed

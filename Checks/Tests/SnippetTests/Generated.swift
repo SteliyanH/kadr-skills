@@ -2,12 +2,23 @@
 // change the skill and run the script again.
 
 import AVFoundation
+import CoreImage
 import CoreMedia
 import Foundation
 import ImageIO
 import Kadr
 import Testing
 import UniformTypeIdentifiers
+
+// skills/kadr/SKILL.md:100
+struct Warm: VideoEffect, VideoEffectRenderer {
+    func render(_ image: CIImage, context: EffectContext) -> CIImage {
+        image.applyingFilter("CITemperatureAndTint", parameters: [
+            "inputNeutral": CIVector(x: 6500, y: 0),
+            "inputTargetNeutral": CIVector(x: 5000, y: 0),
+        ])
+    }
+}
 
 // skills/kadr/references/checking-an-export.md:13
 func savePNG(_ image: PlatformImage, to url: URL) throws {

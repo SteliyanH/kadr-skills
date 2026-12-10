@@ -6,7 +6,7 @@ description: Write Swift that composes, edits and exports video with kadr, the d
 # kadr
 
 kadr describes a video as a value, the way SwiftUI describes a view, and
-renders it with AVFoundation. These notes are for kadr 1.3; nothing public
+renders it with AVFoundation. These notes are for kadr 1.5; nothing public
 breaks within 1.x.
 
 <!-- check: name=overview -->
@@ -32,7 +32,7 @@ dependency. To add it, in Xcode choose File › Add Package Dependencies with
 
 <!-- check: skip -->
 ```swift
-.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.4.0"),
+.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.5.0"),
 // and in the target: .product(name: "Kadr", package: "kadr")
 ```
 
@@ -43,7 +43,7 @@ editor views), [kadr-photos](https://github.com/SteliyanH/kadr-photos) (Photos
 library clips and picker), [kadr-captions](https://github.com/SteliyanH/kadr-captions)
 (SRT and WebVTT files, burned-in captions),
 [kadr-audio](https://github.com/SteliyanH/kadr-audio) (music library,
-voiceover, loudness) and
+voiceover) and
 [kadr-persistence](https://github.com/SteliyanH/kadr-persistence) (save and
 open compositions).
 
@@ -85,6 +85,43 @@ loses its sides. Pick the preset from where the video is going:
 A `Video` is a value: build it in a function or computed property from your
 model, and nothing is read or rendered until you preview or export it.
 
+Loudness is in kadr itself: `try await Loudness.measure(url:)` reads a
+file's integrated loudness, and `AudioTrack(url:).normalized(from: measurement,
+to: .social)` levels it to a target (`.social` is −14 LUFS; also `.podcast`,
+`.broadcast`, `.custom(lufs)`).
+
+## Drawing your own frames
+
+When a built-in filter, transition or overlay won't do, write the drawing
+yourself instead of a custom `AVVideoCompositing`. Each runs per frame in
+kadr's compositor, on Core Image:
+
+<!-- check: top-level -->
+```swift
+import CoreImage
+
+struct Warm: VideoEffect, VideoEffectRenderer {
+    func render(_ image: CIImage, context: EffectContext) -> CIImage {
+        image.applyingFilter("CITemperatureAndTint", parameters: [
+            "inputNeutral": CIVector(x: 6500, y: 0),
+            "inputTargetNeutral": CIVector(x: 5000, y: 0),
+        ])
+    }
+}
+```
+
+- **`VideoEffect`** changes frames: `.effect(Warm())` on a `VideoClip`,
+  `ImageClip` or `TitleSequence`, on a `Track` (its clips together), or on the
+  `Video` (every clip composited, before overlays). Slow setup, such as loading
+  a model, goes in `prepare(for:in:)`, which runs once.
+- **`RenderableClip`** is a clip whose frames come from code,
+  **`OverlayRenderable`** an overlay drawn by code, and **`TransitionEffect`**,
+  used through `EffectTransition`, a transition drawn by code.
+- A clip or overlay type kadr can't draw throws on export, and `diagnose()`
+  reports it first.
+
+More in [Video Effects](references/video-effects.md).
+
 ## Rules that are easy to get wrong
 
 - **`Transform` arguments go in declaration order:**
@@ -115,14 +152,15 @@ model, and nothing is read or rendered until you preview or export it.
 
 Don't drop down to `AVMutableComposition`, `AVVideoComposition` or
 `AVAssetExportSession` for something kadr already does: check the
-[Cookbook](references/cookbook.md) first.
+[Cookbook](references/cookbook.md) first, and for drawing of your own, write
+a `VideoEffect` (above).
 
 ## Check the video you made
 
 First ask kadr. `diagnose()` reads the sources' metadata, without rendering,
 and lists what will make the export differ from what you wrote, each with a
 fix: a 60 fps source in a 30 fps export, HDR converted to SDR, a missing file,
-overlays on the Simulator, a compositor that won't run:
+overlays on the Simulator, a clip or overlay kadr can't draw:
 
 <!-- check: name=diagnoseFirst -->
 ```swift
@@ -172,7 +210,7 @@ also reports rotation, a variable frame rate and HDR.
 ## References
 
 Read the one that matches the task. They are kadr's own articles, copied from
-the 1.4.0 release.
+the 1.5.0 release.
 
 - [Getting Started](references/getting-started.md): adding the package,
   preview, export with progress and cancelling, errors
@@ -186,8 +224,11 @@ the 1.4.0 release.
   named tracks
 - [Slideshows](references/slideshows.md): photos with slow zooms, title cards
   and music that fits
-- [Custom Compositors](references/custom-compositors.md): per-frame Core Image
-  work
+- [Video Effects](references/video-effects.md): `VideoEffect`,
+  `RenderableClip`, `OverlayRenderable` and `TransitionEffect`, drawing of
+  your own on clips, Tracks and the whole video
+- [Custom Compositors](references/custom-compositors.md): Core Image work on
+  a clip's frames, and blending parallel layers
 - [Checking a Composition Before Export](references/diagnostics.md):
   `diagnose()`, each check, and how to read the result
 - [Frame Accuracy](references/frame-accuracy.md): exact times and frame

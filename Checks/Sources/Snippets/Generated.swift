@@ -2,6 +2,7 @@
 // change the skill and run the script again.
 
 import AVFoundation
+import CoreImage
 import CoreMedia
 import Foundation
 import ImageIO
@@ -22,14 +23,24 @@ func snippet_overview() async throws {
     _ = file
 }
 
-// skills/kadr/SKILL.md:128
+// skills/kadr/SKILL.md:100
+struct Warm: VideoEffect, VideoEffectRenderer {
+    func render(_ image: CIImage, context: EffectContext) -> CIImage {
+        image.applyingFilter("CITemperatureAndTint", parameters: [
+            "inputNeutral": CIVector(x: 6500, y: 0),
+            "inputTargetNeutral": CIVector(x: 5000, y: 0),
+        ])
+    }
+}
+
+// skills/kadr/SKILL.md:166
 func snippet_diagnoseFirst() async throws {
     for diagnostic in await video.diagnose() where diagnostic.severity >= .warning {
         print(diagnostic)   // one line: kind, clip, what will happen, and the fix
     }
 }
 
-// skills/kadr/SKILL.md:142
+// skills/kadr/SKILL.md:180
 func snippet_checkExport() async throws {
     let output = try await video.export(to: FileManager.default.temporaryDirectory.appendingPathComponent("check.mp4"))
 
