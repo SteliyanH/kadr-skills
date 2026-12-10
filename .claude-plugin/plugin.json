@@ -1,6 +1,6 @@
 {
   "name": "kadr",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Write Swift video code with kadr: compose, edit and export video on Apple platforms, then check the exported file.",
   "author": {
     "name": "Steliyan Hadzhidenev"
