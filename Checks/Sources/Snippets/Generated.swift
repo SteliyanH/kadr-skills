@@ -7,6 +7,7 @@ import CoreMedia
 import Foundation
 import ImageIO
 import Kadr
+import SwiftUI
 import UniformTypeIdentifiers
 
 // skills/kadr/SKILL.md:13
@@ -23,7 +24,7 @@ func snippet_overview() async throws {
     _ = file
 }
 
-// skills/kadr/SKILL.md:100
+// skills/kadr/SKILL.md:106
 struct Warm: VideoEffect, VideoEffectRenderer {
     func render(_ image: CIImage, context: EffectContext) -> CIImage {
         image.applyingFilter("CITemperatureAndTint", parameters: [
@@ -33,14 +34,46 @@ struct Warm: VideoEffect, VideoEffectRenderer {
     }
 }
 
-// skills/kadr/SKILL.md:166
+// skills/kadr/SKILL.md:139
+func snippet_layout() async throws {
+    let reaction = Video {
+        Split(.horizontal) {
+            VideoClip(url: clipURL)
+            VideoClip(url: clipURL).fit(background: .blur(radius: 0.1))
+        }
+        .spacing(0.01)
+    }
+    .preset(.cinema)
+    _ = reaction
+    _ = reaction
+}
+
+// skills/kadr/SKILL.md:165
+func snippet_views() async throws {
+    let chart = Video {
+        ViewClip(duration: 4) { context in
+            Rectangle()
+                .fill(.orange)
+                .frame(width: context.size.width * context.progress, height: 80)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .background(.black)
+        }
+    }
+    .overlay(ViewOverlay { context in
+        Text("\(Int(context.progress * 100))%").font(.system(size: 96, weight: .bold)).foregroundStyle(.white)
+    })
+    _ = chart
+    _ = chart
+}
+
+// skills/kadr/SKILL.md:241
 func snippet_diagnoseFirst() async throws {
     for diagnostic in await video.diagnose() where diagnostic.severity >= .warning {
         print(diagnostic)   // one line: kind, clip, what will happen, and the fix
     }
 }
 
-// skills/kadr/SKILL.md:180
+// skills/kadr/SKILL.md:255
 func snippet_checkExport() async throws {
     let output = try await video.export(to: FileManager.default.temporaryDirectory.appendingPathComponent("check.mp4"))
 

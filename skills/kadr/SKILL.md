@@ -1,12 +1,12 @@
 ---
 name: kadr
-description: Write Swift that composes, edits and exports video with kadr, the declarative video library for iOS 17, macOS 14, tvOS 17 and visionOS 1. Use when code imports Kadr or a project depends on github.com/SteliyanH/kadr, and when asked for video work in a Swift app such as merging or trimming clips, transitions, music, text or logo overlays, captions, slow motion, filters and LUTs, slideshows, picture-in-picture, a video editor screen, or exporting an MP4.
+description: Write Swift that composes, edits and exports video with kadr, the declarative video library for iOS 17, macOS 14, tvOS 17 and visionOS 1. Use when code imports Kadr or a project depends on github.com/SteliyanH/kadr, and when asked for video work in a Swift app such as merging or trimming clips, transitions, music, text or logo overlays, captions, slow motion, filters and LUTs, slideshows, picture-in-picture, split screens, SwiftUI views or charts in a video, a video editor screen, or exporting an MP4, GIF or transparent video.
 ---
 
 # kadr
 
 kadr describes a video as a value, the way SwiftUI describes a view, and
-renders it with AVFoundation. These notes are for kadr 1.5; nothing public
+renders it with AVFoundation. These notes are for kadr 1.6; nothing public
 breaks within 1.x.
 
 <!-- check: name=overview -->
@@ -32,7 +32,7 @@ dependency. To add it, in Xcode choose File › Add Package Dependencies with
 
 <!-- check: skip -->
 ```swift
-.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.5.0"),
+.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.6.0"),
 // and in the target: .product(name: "Kadr", package: "kadr")
 ```
 
@@ -67,6 +67,12 @@ loses its sides. Pick the preset from where the video is going:
   duration:)` for a still. Modifiers: `.trimmed(to: 2...8)`, `.speed(0.5)`,
   `.reversed()`, `.muted()`, `.withAudio(url)`, `.filter(...)`,
   `.transform(...)`.
+- **Timing a clip:** `.speed(.hero(at: 2))` slows into slow motion around 2 s
+  and back (also `.bullet(at:)`, `.montage(over:beats:)`, `.flashIn()`,
+  `.flashOut(from:)`), and `.freeze(at: 2, for: 1)` holds a frame still for a
+  second, lengthening the clip. `ImageClip(...).kenBurns()` pushes in slowly
+  over a still; `Slideshow(photos, every: 3)` in the builder is one image clip
+  per photo, with `.transition(_:)` and `.kenBurns()` for the lot.
 - **A `Transition` goes between two clips:** `.dissolve(duration:)`,
   `.fade(duration:)` or `.slide(direction: .fromLeft, duration:)`. A dissolve
   overlaps its clips, so the video gets shorter by its length; so does a slide,
@@ -122,6 +128,73 @@ struct Warm: VideoEffect, VideoEffectRenderer {
 
 More in [Video Effects](references/video-effects.md).
 
+## Split screens and layout
+
+A clip fills the whole frame unless it's placed in part of it.
+`Split` and `Grid` place a pane per clip; `.placed(in:)` puts one clip in a
+`Region` (fractions from the top left), and `.fit(background:)` shows all of a
+clip with bars instead of cropping it:
+
+<!-- check: name=layout -->
+```swift
+let reaction = Video {
+    Split(.horizontal) {
+        VideoClip(url: clipURL)
+        VideoClip(url: clipURL).fit(background: .blur(radius: 0.1))
+    }
+    .spacing(0.01)
+}
+.preset(.cinema)
+_ = reaction
+```
+
+- `Split(.vertical)` stacks the panes, `.sizes(2, 1)` shares the space
+  unevenly, and `Grid(columns: 2) { … }` fills rows. Each pane is a `Track`,
+  so a split sits in the builder like any clip.
+- `.mask(.circle)` (or `.roundedRectangle(cornerRadius:)`, with `feather:`)
+  cuts a clip to a shape, and `.blendMode(.screen)` mixes a layer with the
+  ones below it.
+
+## SwiftUI views in the video
+
+`ViewClip` is a clip and `ViewOverlay` an overlay drawn by a SwiftUI view once
+per frame. Animate from the `ViewContext` (its `time`, `progress`, `frame` and
+`size`), not with SwiftUI animations, which don't run in an export:
+
+<!-- check: name=views -->
+```swift
+import SwiftUI
+
+let chart = Video {
+    ViewClip(duration: 4) { context in
+        Rectangle()
+            .fill(.orange)
+            .frame(width: context.size.width * context.progress, height: 80)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(.black)
+    }
+}
+.overlay(ViewOverlay { context in
+    Text("\(Int(context.progress * 100))%").font(.system(size: 96, weight: .bold)).foregroundStyle(.white)
+})
+_ = chart
+```
+
+## Other outputs
+
+Besides `export(to:)`:
+
+- `exportAudio(to:)` writes only the mixed sound, as an `.m4a`.
+- `exportAnimatedImage(to:format:frameRate:loopCount:)` writes a GIF
+  (`.gif`, the default) or an animated PNG (`.png`).
+- `exportFrames(to:format:frameRate:)` writes one PNG, JPEG or HEIC per frame
+  into a folder and returns their URLs.
+- `.transparentBackground()` on the `Video` exports HEVC with alpha, for a
+  title or sticker to lay over other footage: what no clip covers stays clear.
+  The URL must end in `.mov`. `TextOverlay`, `ImageOverlay` and the other Core
+  Animation overlays make the frame opaque, so a transparent export throws for
+  them: draw text with a `ViewOverlay` or `ViewClip` instead.
+
 ## Rules that are easy to get wrong
 
 - **`Transform` arguments go in declaration order:**
@@ -136,7 +209,9 @@ More in [Video Effects](references/video-effects.md).
   shorter than the clips on both sides.
 - **An `ImageClip` fills the frame**, cropping its edges, as a video clip
   does. To show a whole photo, add `.background(color)`: it's fitted on that
-  colour instead. (Before kadr 1.3.2 images were stretched.)
+  colour instead, or `.fit(background: .blur(radius: 0.1))` for blurred bars.
+  `.fit(...)` does the same for a `VideoClip`. (Before kadr 1.3.2 images were
+  stretched.)
 - **`try` goes outside the builder.** Make a throwing value such as
   `try LUT(url:)` before `Video { … }` and use it inside.
 - **Lists work in the builder:** `Video { urls.map { VideoClip(url: $0) } }`,
@@ -210,20 +285,22 @@ also reports rotation, a variable frame rate and HDR.
 ## References
 
 Read the one that matches the task. They are kadr's own articles, copied from
-the 1.5.0 release.
+the 1.6.0 release.
 
 - [Getting Started](references/getting-started.md): adding the package,
   preview, export with progress and cancelling, errors
-- [Cookbook](references/cookbook.md): seventeen short recipes (merge, trim,
-  crossfade, slideshow, music, mute, slow motion, reverse, text, watermark,
-  picture-in-picture, green screen, filters and LUTs, crop, file size,
-  thumbnails, subtitles)
+- [Cookbook](references/cookbook.md): twenty-eight short recipes (merge, trim,
+  crossfade, slideshow, music, mute, slow motion and speed ramps, freeze
+  frames, reverse, text, watermark, picture-in-picture, green screen, side by
+  side, a circle mask, light leaks, fitting a portrait video, SwiftUI views,
+  filters and LUTs, crop, file size, thumbnails, subtitles, GIFs, transparent
+  titles, the sound alone, frames as images)
 - [Keyframe Animation](references/keyframe-animation.md): animating transform,
   opacity and filters over a clip
 - [Multi-Track Composition](references/multi-track-composition.md): layers and
   named tracks
-- [Slideshows](references/slideshows.md): photos with slow zooms, title cards
-  and music that fits
+- [Slideshows](references/slideshows.md): `Slideshow`, photos with slow zooms,
+  title cards and music that fits
 - [Video Effects](references/video-effects.md): `VideoEffect`,
   `RenderableClip`, `OverlayRenderable` and `TransitionEffect`, drawing of
   your own on clips, Tracks and the whole video
