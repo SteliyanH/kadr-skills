@@ -2,6 +2,20 @@
 
 The skill's version is the kadr release it was checked against.
 
+## [1.6.0] - 2026-12-26
+
+### Changed
+
+- Checked against kadr 1.6.0. The references are copied from it, including the
+  Cookbook's new recipes.
+- New sections: "Split screens and layout" (`Split`, `Grid`, regions, fitting,
+  shape masks and blend modes), "SwiftUI views in the video" (`ViewClip`,
+  `ViewOverlay`) and "Other outputs" (audio, GIF and animated PNG, frames, and
+  a transparent background), each with an example the checks compile.
+- Timing a clip: the speed-ramp presets, `freeze(at:for:)`, `kenBurns()` and
+  `Slideshow`.
+- An `ImageClip` or `VideoClip` can show whole with `.fit(background:)`.
+
 ## [1.5.0] - 2026-12-10
 
 ### Changed

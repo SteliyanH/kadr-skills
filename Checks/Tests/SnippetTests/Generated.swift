@@ -10,7 +10,7 @@ import Kadr
 import Testing
 import UniformTypeIdentifiers
 
-// skills/kadr/SKILL.md:100
+// skills/kadr/SKILL.md:106
 struct Warm: VideoEffect, VideoEffectRenderer {
     func render(_ image: CIImage, context: EffectContext) -> CIImage {
         image.applyingFilter("CITemperatureAndTint", parameters: [
