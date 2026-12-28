@@ -2,6 +2,14 @@
 
 The skill's version is the kadr release it was checked against.
 
+## [1.6.1] - 2026-12-28
+
+### Changed
+
+- Checked against kadr 1.6.1, which fixes `.vignette()` (it blacked out the frame)
+  and the edges of `.gaussianBlur()`. Use 1.6.1 or later with the Cookbook's
+  recipes.
+
 ## [1.6.0] - 2026-12-26
 
 ### Changed

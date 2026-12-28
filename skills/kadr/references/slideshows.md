@@ -1,4 +1,4 @@
-<!-- Copied from kadr 1.6.0, docs/articles/Slideshows.md, by Tools/sync-docs.sh. Change it upstream. -->
+<!-- Copied from kadr 1.6.1, docs/articles/Slideshows.md, by Tools/sync-docs.sh. Change it upstream. -->
 
 # Building a Slideshow
 
