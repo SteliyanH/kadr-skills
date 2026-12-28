@@ -32,7 +32,7 @@ dependency. To add it, in Xcode choose File › Add Package Dependencies with
 `https://github.com/SteliyanH/kadr.git`, or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.6.0"),
+.package(url: "https://github.com/SteliyanH/kadr.git", from: "1.6.1"),
 // and in the target: .product(name: "Kadr", package: "kadr")
 ```
 
@@ -280,7 +280,7 @@ also reports rotation, a variable frame rate and HDR.
 ## References
 
 Read the one that matches the task. They are kadr's own articles, copied from
-the 1.6.0 release.
+the 1.6.1 release.
 
 - [Getting Started](https://github.com/SteliyanH/kadr-skills/blob/main/skills/kadr/references/getting-started.md): adding the package,
   preview, export with progress and cancelling, errors

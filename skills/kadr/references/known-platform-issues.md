@@ -1,4 +1,4 @@
-<!-- Copied from kadr 1.6.0, docs/articles/KnownPlatformIssues.md, by Tools/sync-docs.sh. Change it upstream. -->
+<!-- Copied from kadr 1.6.1, docs/articles/KnownPlatformIssues.md, by Tools/sync-docs.sh. Change it upstream. -->
 
 # Known Platform Issues
 
